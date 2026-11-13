@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MESSENGER</title><style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #edf2fa;
+}
+
+header {
+    background: #0866ff;
+    color: white;
+    text-align: center;
+    padding: 18px;
+}
+
+.box {
+    background: white;
+    max-width: 420px;
+    margin: 30px auto;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #ccc;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    background: #0866ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.signup {
+    background: #20a464;
+}
+
+.hidden {
+    display: none;
+}
+
+#messages {
+    height: 280px;
+    overflow-y: auto;
+    background: #f1f4fa;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.message {
+    padding: 10px;
+    margin: 8px 0;
+    background: #dceaff;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.chat-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.chat-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-row button {
+    width: 85px;
+}
+
+#status {
+    color: green;
+}
+
+#error {
+    color: red;
+}
+</style></head><body><header>
+    <h2>💬 MESSENGER</h2>
+    <p>Connect with everyone</p>
+</header><!-- CREATE ACCOUNT --><div class="box" id="signupPage"><h2>Create Account</h2>
+
+<input id="newUsername" placeholder="Create Username">
+
+<input id="newPassword" type="password"
+placeholder="Create Password">
+
+<input id="confirmPassword" type="password"
+placeholder="Confirm Password">
+
+<button class="signup" onclick="register()">
+    Create Account
+</button>
+
+<p>Already have an account?</p>
+
+<button onclick="showLogin()">Login</button>
+
+<p id="signupError" style="color:red"></p>
+
+</div><!-- LOGIN PAGE --><div class="box hidden" id="loginPage"><h2>Login</h2>
+
+<input id="loginUsername" placeholder="Username">
+
+<input id="loginPassword" type="password"
+placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<button class="signup" onclick="showSignup()">
+    Create New Account
+</button>
+
+<p id="loginError" style="color:red"></p>
+
+</div><!-- CHAT PAGE --><div class="box hidden" id="chatPage"><h2>Welcome, <span id="displayName"></span>!</h2>
+
+<p id="status">🟢 You are logged in</p>
+
+<h3>🌍 Public Chat</h3>
+
+<div id="messages">
+    <p>Welcome to Messenger!</p>
+</div>
+
+<div class="chat-row">
+    <input id="messageInput"
+    placeholder="Write a message...">
+
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<button onclick="logout()" style="background:#e53935">
+    Logout
+</button>
+
+</div><script>
+
+// Load saved accounts
+let accounts = JSON.parse(
+    localStorage.getItem("messengerAccounts") || "{}"
+);
+
+let currentUser = "";
+
+// Show login
+function showLogin() {
+    document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+}
+
+// Show signup
+function showSignup() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("signupPage").classList.remove("hidden");
+}
+
+// Create account
+function register() {
+
+    let username = document.getElementById("newUsername").value.trim();
+    let password = document.getElementById("newPassword").value;
+    let confirm = document.getElementById("confirmPassword").value;
+
+    if (!username || !password || !confirm) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (password !== confirm) {
+        alert("Passwords do not match");
+        return;
+    }
+
+    let key = username.toLowerCase();
+
+    if (accounts[key]) {
+        alert("Username already exists");
+        return;
+    }
+
+    if (password.length < 6) {
+        alert("Password must contain at least 6 characters");
+        return;
+    }
+
+    accounts[key] = {
+        username: username,
+        password: password
+    };
+
+    localStorage.setItem(
+        "messengerAccounts",
+        JSON.stringify(accounts)
+    );
+
+    alert("Account created successfully! Please login.");
+
+    document.getElementById("loginUsername").value = username;
+
+    showLogin();
+}
+
+// Login
+function login() {
+
+    let username = document.getElementById("loginUsername").value.trim();
+    let password = document.getElementById("loginPassword").value;
+
+    let key = username.toLowerCase();
+
+    if (!username || !password) {
+        alert("Enter username and password");
+        return;
+    }
+
+    if (
+        accounts[key] &&
+        accounts[key].password === password
+    ) {
+
+        currentUser = accounts[key].username;
+
+        document.getElementById("signupPage").classList.add("hidden");
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("chatPage").classList.remove("hidden");
+
+        document.getElementById("displayName").textContent = currentUser;
+
+        document.getElementById("loginError").textContent = "";
+
+    } else {
+
+        document.getElementById("loginError").textContent =
+            "Incorrect username or password";
+
+    }
+}
+
+// Send message
+function sendMessage() {
+
+    let input = document.getElementById("messageInput");
+    let text = input.value.trim();
+
+    if (!text || !currentUser) return;
+
+    let message = document.createElement("div");
+    message.className = "message";
+
+    let name = document.createElement("strong");
+    name.textContent = currentUser + ": ";
+
+    let content = document.createElement("span");
+    content.textContent = text;
+
+    message.appendChild(name);
+    message.appendChild(content);
+
+    document.getElementById("messages").appendChild(message);
+
+    input.value = "";
+
+    document.getElementById("messages").scrollTop =
+        document.getElementById("messages").scrollHeight;
+}
+
+// Logout
+function logout() {
+
+    currentUser = "";
+
+    document.getElementById("chatPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+
+    document.getElementById("loginPassword").value = "";
+}
+
+// Enter key to send
+document.getElementById("messageInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+</script></body>
+</html>
