@@ -1,307 +1,260 @@
-<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MESSENGER</title><style>
-* {
-    box-sizing: border-box;
-}
+<title>MESSENGER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#edf2fa;color:#172033}
+header{background:#0866ff;color:white;text-align:center;padding:18px}
+.box{background:white;max-width:460px;margin:24px auto;padding:22px;border-radius:15px;box-shadow:0 3px 12px #ccc}
+input{width:100%;padding:13px;margin:9px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;margin-top:10px;background:#0866ff;color:white;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+.signup{background:#20a464}.danger{background:#e53935}
+.hidden{display:none!important}
+#messages{height:300px;overflow-y:auto;background:#f1f4fa;padding:10px;border-radius:10px}
+.message{padding:10px;margin:8px 0;background:#dceaff;border-radius:10px;overflow-wrap:anywhere}
+.message small{display:block;color:#53627a;margin-top:4px}
+.chat-row{display:flex;gap:7px;align-items:center}
+.chat-row input{flex:1;min-width:0}.chat-row button{width:85px}
+#status{color:#16834a}#error{color:#c62828}
+.note{font-size:13px;color:#596579;line-height:1.4}
+</style>
+</head>
+<body>
+<header><h2>💬 MESSENGER</h2><p>Connect with everyone</p></header>
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #edf2fa;
-}
-
-header {
-    background: #0866ff;
-    color: white;
-    text-align: center;
-    padding: 18px;
-}
-
-.box {
-    background: white;
-    max-width: 420px;
-    margin: 30px auto;
-    padding: 22px;
-    border-radius: 15px;
-    box-shadow: 0 3px 12px #ccc;
-}
-
-input {
-    width: 100%;
-    padding: 13px;
-    margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
-button {
-    width: 100%;
-    padding: 13px;
-    margin-top: 10px;
-    background: #0866ff;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
-.signup {
-    background: #20a464;
-}
-
-.hidden {
-    display: none;
-}
-
-#messages {
-    height: 280px;
-    overflow-y: auto;
-    background: #f1f4fa;
-    padding: 10px;
-    border-radius: 10px;
-}
-
-.message {
-    padding: 10px;
-    margin: 8px 0;
-    background: #dceaff;
-    border-radius: 10px;
-    overflow-wrap: anywhere;
-}
-
-.chat-row {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-}
-
-.chat-row input {
-    flex: 1;
-    min-width: 0;
-}
-
-.chat-row button {
-    width: 85px;
-}
-
-#status {
-    color: green;
-}
-
-#error {
-    color: red;
-}
-</style></head><body><header>
-    <h2>💬 MESSENGER</h2>
-    <p>Connect with everyone</p>
-</header><!-- CREATE ACCOUNT --><div class="box" id="signupPage"><h2>Create Account</h2>
-
-<input id="newUsername" placeholder="Create Username">
-
-<input id="newPassword" type="password"
-placeholder="Create Password">
-
-<input id="confirmPassword" type="password"
-placeholder="Confirm Password">
-
-<button class="signup" onclick="register()">
-    Create Account
-</button>
-
+<div class="box" id="signupPage">
+<h2>Create Account</h2>
+<input id="newUsername" placeholder="Create username" maxlength="24" autocomplete="nickname">
+<input id="newEmail" type="email" placeholder="Email address" autocomplete="email">
+<input id="newPassword" type="password" placeholder="Create password (at least 6 characters)" autocomplete="new-password">
+<input id="confirmPassword" type="password" placeholder="Confirm password" autocomplete="new-password">
+<button class="signup" id="registerButton">Create Account</button>
 <p>Already have an account?</p>
+<button id="showLoginButton">Login</button>
+<p id="signupError" role="alert"></p>
+<p class="note">Use an email address you can access. Never share your password with anyone.</p>
+</div>
 
-<button onclick="showLogin()">Login</button>
+<div class="box hidden" id="loginPage">
+<h2>Login</h2>
+<input id="loginEmail" type="email" placeholder="Email address" autocomplete="email">
+<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+<button id="loginButton">Login</button>
+<button class="signup" id="showSignupButton">Create New Account</button>
+<p id="loginError" role="alert"></p>
+</div>
 
-<p id="signupError" style="color:red"></p>
-
-</div><!-- LOGIN PAGE --><div class="box hidden" id="loginPage"><h2>Login</h2>
-
-<input id="loginUsername" placeholder="Username">
-
-<input id="loginPassword" type="password"
-placeholder="Password">
-
-<button onclick="login()">Login</button>
-
-<button class="signup" onclick="showSignup()">
-    Create New Account
-</button>
-
-<p id="loginError" style="color:red"></p>
-
-</div><!-- CHAT PAGE --><div class="box hidden" id="chatPage"><h2>Welcome, <span id="displayName"></span>!</h2>
-
-<p id="status">🟢 You are logged in</p>
-
+<div class="box hidden" id="chatPage">
+<h2>Welcome, <span id="displayName"></span>!</h2>
+<p id="status">🟢 Connected</p>
 <h3>🌍 Public Chat</h3>
-
-<div id="messages">
-    <p>Welcome to Messenger!</p>
-</div>
-
+<div id="messages" aria-live="polite"><p>Loading messages…</p></div>
 <div class="chat-row">
-    <input id="messageInput"
-    placeholder="Write a message...">
-
-    <button onclick="sendMessage()">Send</button>
+<input id="messageInput" placeholder="Write a message…" maxlength="1000">
+<button id="sendButton">Send</button>
+</div>
+<button class="danger" id="logoutButton">Logout</button>
+<p class="note">Public messages can be read by every signed-in user. Do not post private information.</p>
 </div>
 
-<button onclick="logout()" style="background:#e53935">
-    Logout
-</button>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, updateProfile
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getDatabase, ref, set, push, get, onValue, query, limitToLast,
+  serverTimestamp, onDisconnect
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-</div><script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAaNwaSNzh_fr1i9Ab7IJLpzFBSupPYyXM",
+  authDomain: "messenger-6e780.firebaseapp.com",
+  databaseURL: "https://messenger-6e780-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "messenger-6e780",
+  storageBucket: "messenger-6e780.firebasestorage.app",
+  messagingSenderId: "846970346163",
+  appId: "1:846970346163:web:840f90a30e28a6bc882ec6",
+  measurementId: "G-2Z8MFF6JV5"
+};
 
-// Load saved accounts
-let accounts = JSON.parse(
-    localStorage.getItem("messengerAccounts") || "{}"
-);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
-let currentUser = "";
+const $ = id => document.getElementById(id);
+const show = id => {
+  ["signupPage","loginPage","chatPage"].forEach(page => $(page).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+};
+const friendlyError = error => {
+  const messages = {
+    "auth/email-already-in-use":"ഈ ഇമെയിൽ ഉപയോഗിച്ച് അക്കൗണ്ട് ഇതിനകം ഉണ്ടാക്കിയിട്ടുണ്ട്.",
+    "auth/invalid-email":"ശരിയായ ഇമെയിൽ വിലാസം നൽകുക.",
+    "auth/weak-password":"കുറഞ്ഞത് 6 അക്ഷരങ്ങളുള്ള പാസ്‌വേഡ് നൽകുക.",
+    "auth/invalid-credential":"ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.",
+    "auth/network-request-failed":"ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.",
+    "auth/too-many-requests":"കുറച്ച് സമയം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
+    "PERMISSION_DENIED":"Firebase Database Rules പരിശോധിക്കണം."
+  };
+  return messages[error.code] || error.message || "ഒരു പ്രശ്നം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.";
+};
 
-// Show login
-function showLogin() {
-    document.getElementById("signupPage").classList.add("hidden");
-    document.getElementById("loginPage").classList.remove("hidden");
+$("showLoginButton").onclick = () => show("loginPage");
+$("showSignupButton").onclick = () => show("signupPage");
+
+$("registerButton").onclick = async () => {
+  const username = $("newUsername").value.trim();
+  const email = $("newEmail").value.trim();
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+  $("signupError").textContent = "";
+
+  if (!username || !email || !password || !confirm) {
+    $("signupError").textContent = "എല്ലാ വിവരങ്ങളും പൂരിപ്പിക്കുക.";
+    return;
+  }
+  if (username.length > 24) {
+    $("signupError").textContent = "Username 24 അക്ഷരത്തിൽ താഴെയായിരിക്കണം.";
+    return;
+  }
+  if (password !== confirm) {
+    $("signupError").textContent = "രണ്ട് പാസ്‌വേഡുകളും ഒരുപോലെയല്ല.";
+    return;
+  }
+  if (password.length < 6) {
+    $("signupError").textContent = "പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം.";
+    return;
+  }
+
+  $("registerButton").disabled = true;
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(result.user, { displayName: username });
+    await set(ref(db, "users/" + result.user.uid), {
+      username,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    $("signupError").textContent = friendlyError(error);
+  } finally {
+    $("registerButton").disabled = false;
+  }
+};
+
+$("loginButton").onclick = async () => {
+  $("loginError").textContent = "";
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  if (!email || !password) {
+    $("loginError").textContent = "ഇമെയിലും പാസ്‌വേഡും നൽകുക.";
+    return;
+  }
+  $("loginButton").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    $("loginError").textContent = friendlyError(error);
+  } finally {
+    $("loginButton").disabled = false;
+  }
+};
+
+let messagesListenerStarted = false;
+function startMessages() {
+  if (messagesListenerStarted) return;
+  messagesListenerStarted = true;
+  const messagesQuery = query(ref(db, "publicMessages"), limitToLast(100));
+  onValue(messagesQuery, snapshot => {
+    const container = $("messages");
+    container.replaceChildren();
+    if (!snapshot.exists()) {
+      const p = document.createElement("p");
+      p.textContent = "ഇതുവരെ സന്ദേശങ്ങളില്ല. ആദ്യ സന്ദേശം അയക്കൂ!";
+      container.appendChild(p);
+      return;
+    }
+    snapshot.forEach(child => {
+      const data = child.val();
+      const item = document.createElement("div");
+      item.className = "message";
+      const name = document.createElement("strong");
+      name.textContent = (data.username || "User") + ": ";
+      const content = document.createElement("span");
+      content.textContent = data.text || "";
+      const time = document.createElement("small");
+      time.textContent = data.createdAt ? new Date(data.createdAt).toLocaleString() : "";
+      item.append(name, content, time);
+      container.appendChild(item);
+    });
+    container.scrollTop = container.scrollHeight;
+  }, error => {
+    $("status").textContent = "Database error: " + friendlyError(error);
+  });
 }
 
-// Show signup
-function showSignup() {
-    document.getElementById("loginPage").classList.add("hidden");
-    document.getElementById("signupPage").classList.remove("hidden");
+async function setOnlinePresence(user, username) {
+  const connectedRef = ref(db, ".info/connected");
+  onValue(connectedRef, async snapshot => {
+    if (snapshot.val() !== true || !auth.currentUser) return;
+    const presenceRef = ref(db, "presence/" + user.uid);
+    await onDisconnect(presenceRef).remove();
+    await set(presenceRef, {
+      username: username || "User",
+      online: true,
+      lastChanged: serverTimestamp()
+    });
+  });
 }
 
-// Create account
-function register() {
-
-    let username = document.getElementById("newUsername").value.trim();
-    let password = document.getElementById("newPassword").value;
-    let confirm = document.getElementById("confirmPassword").value;
-
-    if (!username || !password || !confirm) {
-        alert("Please fill all fields");
-        return;
-    }
-
-    if (password !== confirm) {
-        alert("Passwords do not match");
-        return;
-    }
-
-    let key = username.toLowerCase();
-
-    if (accounts[key]) {
-        alert("Username already exists");
-        return;
-    }
-
-    if (password.length < 6) {
-        alert("Password must contain at least 6 characters");
-        return;
-    }
-
-    accounts[key] = {
-        username: username,
-        password: password
-    };
-
-    localStorage.setItem(
-        "messengerAccounts",
-        JSON.stringify(accounts)
-    );
-
-    alert("Account created successfully! Please login.");
-
-    document.getElementById("loginUsername").value = username;
-
-    showLogin();
-}
-
-// Login
-function login() {
-
-    let username = document.getElementById("loginUsername").value.trim();
-    let password = document.getElementById("loginPassword").value;
-
-    let key = username.toLowerCase();
-
-    if (!username || !password) {
-        alert("Enter username and password");
-        return;
-    }
-
-    if (
-        accounts[key] &&
-        accounts[key].password === password
-    ) {
-
-        currentUser = accounts[key].username;
-
-        document.getElementById("signupPage").classList.add("hidden");
-        document.getElementById("loginPage").classList.add("hidden");
-        document.getElementById("chatPage").classList.remove("hidden");
-
-        document.getElementById("displayName").textContent = currentUser;
-
-        document.getElementById("loginError").textContent = "";
-
-    } else {
-
-        document.getElementById("loginError").textContent =
-            "Incorrect username or password";
-
-    }
-}
-
-// Send message
-function sendMessage() {
-
-    let input = document.getElementById("messageInput");
-    let text = input.value.trim();
-
-    if (!text || !currentUser) return;
-
-    let message = document.createElement("div");
-    message.className = "message";
-
-    let name = document.createElement("strong");
-    name.textContent = currentUser + ": ";
-
-    let content = document.createElement("span");
-    content.textContent = text;
-
-    message.appendChild(name);
-    message.appendChild(content);
-
-    document.getElementById("messages").appendChild(message);
-
-    input.value = "";
-
-    document.getElementById("messages").scrollTop =
-        document.getElementById("messages").scrollHeight;
-}
-
-// Logout
-function logout() {
-
-    currentUser = "";
-
-    document.getElementById("chatPage").classList.add("hidden");
-    document.getElementById("loginPage").classList.remove("hidden");
-
-    document.getElementById("loginPassword").value = "";
-}
-
-// Enter key to send
-document.getElementById("messageInput").addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-        sendMessage();
-    }
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    const profileSnap = await get(ref(db, "users/" + user.uid));
+    const username = profileSnap.val()?.username || user.displayName || "User";
+    $("displayName").textContent = username;
+    $("status").textContent = "🟢 Logged in";
+    show("chatPage");
+    startMessages();
+    setOnlinePresence(user, username).catch(err => {
+      $("status").textContent = "Logged in (presence unavailable)";
+    });
+  } else {
+    show("loginPage");
+    $("displayName").textContent = "";
+  }
 });
 
-</script></body>
+async function sendMessage() {
+  const text = $("messageInput").value.trim();
+  const user = auth.currentUser;
+  if (!text || !user) return;
+  if (text.length > 1000) {
+    alert("സന്ദേശം 1000 അക്ഷരത്തിൽ താഴെയാക്കുക.");
+    return;
+  }
+  $("sendButton").disabled = true;
+  try {
+    const profile = await get(ref(db, "users/" + user.uid));
+    await push(ref(db, "publicMessages"), {
+      uid: user.uid,
+      username: profile.val()?.username || user.displayName || "User",
+      text,
+      createdAt: serverTimestamp()
+    });
+    $("messageInput").value = "";
+  } catch (error) {
+    alert("സന്ദേശം അയക്കാൻ കഴിഞ്ഞില്ല: " + friendlyError(error));
+  } finally {
+    $("sendButton").disabled = false;
+  }
+}
+$("sendButton").onclick = sendMessage;
+$("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+$("logoutButton").onclick = () => signOut(auth);
+</script>
+</body>
 </html>
