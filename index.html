@@ -213,7 +213,7 @@ function startMessages() {
     });
     container.scrollTop = container.scrollHeight;
   }, error => {
-    $("status").textContent = "Database error: " + friendlyError(error);
+    $("status").textContent = "Database read failed (" + (error.code || "unknown") + "): " + friendlyError(error);
   });
 }
 
@@ -263,21 +263,35 @@ onAuthStateChanged(auth, async user => {
 });
 
 async function sendMessage() {
-  const text = $("messageInput").value.trim();
+  const input = $("messageInput");
+  const text = input.value.trim();
   const user = auth.currentUser;
-  if (!text || !user) return;
+
+  if (!user) {
+    $("status").textContent = "Please log in again before sending.";
+    show("loginPage");
+    return;
+  }
+  if (!text) {
+    input.focus();
+    return;
+  }
+
   $("sendButton").disabled = true;
+  $("status").textContent = "Sending…";
   try {
-    const profile = await get(ref(db, "users/" + user.uid));
     await push(ref(db, "publicMessages"), {
       uid: user.uid,
-      username: profile.val()?.username || user.displayName || "User",
-      text: text.slice(0,1000),
-      createdAt: serverTimestamp()
+      username: user.displayName || "User",
+      text: text.slice(0, 1000),
+      createdAt: Date.now()
     });
-    $("messageInput").value = "";
+    input.value = "";
+    $("status").textContent = "🟢 Message sent";
+    input.focus();
   } catch (error) {
-    alert("സന്ദേശം അയക്കാൻ കഴിഞ്ഞില്ല: " + friendlyError(error));
+    const code = error.code || "unknown";
+    $("status").textContent = "Message failed (" + code + "): " + friendlyError(error);
   } finally {
     $("sendButton").disabled = false;
   }
